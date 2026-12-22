@@ -19,11 +19,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-GS_FILE="google-services.json"   # opcional, na raiz do projeto (ignorado pelo git)
+# google-services.json e .env (opcionais, ignorados pelo git): procurados nesta pasta e, se não
+# houver, na raiz do repositório (compartilhados com o app React Native).
+find_shared() { for d in . ..; do [ -f "$d/$1" ] && { echo "$d/$1"; return; }; done; echo ""; }
+GS_FILE="$(find_shared google-services.json)"
+ENV_FILE="$(find_shared .env)"
 PKG="net.bombonato.mcpushtester"
 # Se houver google-services.json, o app usa o mesmo package_name dele (o App ID do Firebase é
 # atrelado ao pacote).
-if [ -f "$GS_FILE" ]; then
+if [ -n "$GS_FILE" ]; then
   GS_PKG="$(grep -m1 '"package_name"' "$GS_FILE" | sed -E 's/.*"package_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')"
   [ -n "$GS_PKG" ] && PKG="$GS_PKG"
 fi
@@ -88,7 +92,7 @@ log "Compilando e instalando o app..."
 
 # 3) google-services.json: se existir na raiz, é copiado para dentro do app a CADA execução
 #    (o app importa no início e atualiza os campos do Firebase). Se não existir, nada muda.
-if [ -f "$GS_FILE" ]; then
+if [ -n "$GS_FILE" ]; then
   log "Enviando $GS_FILE para o app (pacote $PKG)..."
   "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
   "$ADB" shell "run-as $PKG sh -c 'cat > files/google-services.json'" < "$GS_FILE" \
@@ -101,9 +105,9 @@ fi
 #     Mesmo modelo do google-services.json: a cada execução os valores atualizam o app.
 #     Chaves ausentes/vazias ou ainda com o valor de exemplo (TOKEN, APPID...) são ignoradas.
 env_get() {  # lê CHAVE do .env sem executar o arquivo
-  grep -E "^[[:space:]]*$1[[:space:]]*=" .env | tail -1 | sed -E "s/^[^=]*=[[:space:]]*//; s/[[:space:]]+\$//; s/\r\$//; s/^\"(.*)\"\$/\\1/; s/^'(.*)'\$/\\1/"
+  grep -E "^[[:space:]]*$1[[:space:]]*=" "$ENV_FILE" | tail -1 | sed -E "s/^[^=]*=[[:space:]]*//; s/[[:space:]]+\$//; s/\r\$//; s/^\"(.*)\"\$/\\1/; s/^'(.*)'\$/\\1/"
 }
-if [ -f .env ]; then
+if [ -n "$ENV_FILE" ]; then
   MC_JSON=""
   add_field() {  # $1=chave do .env  $2=exemplo  $3=campo do JSON
     local v; v="$(env_get "$1" || true)"
