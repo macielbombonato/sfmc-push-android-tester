@@ -1,6 +1,6 @@
 # MC Push Tester (React Native)
 
-Versão **React Native** do app de teste do Salesforce Marketing Cloud Engagement (MobilePush), para testar em **Android**. Mesmas telas da versão nativa: **Estado** (config ativa, deviceId, token FCM), **SDK**, **Cliente** (contact key, atributos, tags, registro), **Inbox** e **Recursos** (permissão, push, analytics, eventos, log).
+Versão **React Native** do app de teste do Salesforce Marketing Cloud Engagement (MobilePush), para testar em **Android** e **iOS** (no iOS use [`../react-native-ios/run.sh`](../react-native-ios/README.md); manual: [docs/manual-react-native-ios.md](../docs/manual-react-native-ios.md)). Mesmas telas da versão nativa: **Estado** (config ativa, deviceId, token FCM), **SDK**, **Cliente** (contact key, atributos, tags, registro), **Inbox** e **Recursos** (permissão, push, analytics, eventos, log).
 
 - React Native 0.81 (arquitetura antiga, não exige NDK) + plugin oficial `react-native-marketingcloudsdk@9.0.0` (SDK nativo 9.0.x).
 - A configuração do SDK é feita no código nativo (`McState.kt`), pois o plugin não configura pelo JS; o JS conversa com ele pela ponte `McBridge`.

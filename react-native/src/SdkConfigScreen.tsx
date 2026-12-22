@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert} from 'react-native';
+import {Alert, Platform} from 'react-native';
 import {Btn, Field, Note, Screen, Section, Toggle} from './ui';
 import {
   DEFAULT_FIREBASE,
@@ -138,17 +138,19 @@ export default function SdkConfigScreen() {
           onChange={v => up({markInboxReadOnNotificationOpen: v})}
         />
       </Section>
+      {Platform.OS === 'android' && (
       <Section title="Firebase (FCM do app de teste)">
         <Field label="Project ID" value={fb.projectId} onChange={v => upFb({projectId: v})} />
         <Field label="Application ID (1:…:android:…)" value={fb.applicationId} onChange={v => upFb({applicationId: v})} />
         <Field label="API Key" value={fb.apiKey} secret onChange={v => upFb({apiKey: v})} />
         <Field label="Sender ID (project number)" value={fb.senderId} onChange={v => upFb({senderId: v})} />
       </Section>
+      )}
       {errors.length > 0 && <Note text={errors.join('\n')} />}
       <Btn label="Salvar e aplicar (reinicia o app)" onPress={apply} disabled={errors.length > 0} />
       <Section title="Importar JSON">
         <Field
-          label="Cole um google-services.json ou JSON de config"
+          label="Cole um JSON de config (no Android, também aceita google-services.json)"
           value={importText}
           onChange={setImportText}
           multiline

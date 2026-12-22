@@ -31,5 +31,14 @@ target 'McPushTesterRN' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode recente (clang 21+): o `fmt` embutido no RN falha com `consteval` em C++20.
+    # Compilar apenas o `fmt` em C++17 desliga o consteval (FMT_USE_CONSTEVAL=0).
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'fmt'
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
   end
 end

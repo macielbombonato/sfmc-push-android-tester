@@ -27,3 +27,13 @@ google-services.json
 .cursor/
 *.log
 *.hprof
+
+# iOS (artefatos gerados)
+Pods/
+ios-native/McPushTester.xcodeproj/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# React Native Unified: keystore de debug do template (o build usa ~/.android/debug.keystore)
+react-native-unified/android/app/debug.keystore

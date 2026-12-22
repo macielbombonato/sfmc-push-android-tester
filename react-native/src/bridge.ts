@@ -1,4 +1,4 @@
-import {NativeModules} from 'react-native';
+import {NativeModules, Platform} from 'react-native';
 import MCModule from 'react-native-marketingcloudsdk';
 
 // A tipagem do plugin é incompleta (inbox etc.); usa-se any para a API completa.
@@ -147,7 +147,8 @@ export function validateSdk(s: SdkSettings, f: FirebaseSettings): string[] {
   if (!/^https:\/\/\S+$/i.test(s.serverUrl.trim())) {
     errs.push('Server URL deve começar com https://');
   }
-  if (!f.projectId.trim() || !f.applicationId.trim() || !f.apiKey.trim() || !f.senderId.trim()) {
+  // Firebase só existe no Android (no iOS o push passa direto pelo APNs).
+  if (Platform.OS === 'android' && (!f.projectId.trim() || !f.applicationId.trim() || !f.apiKey.trim() || !f.senderId.trim())) {
     errs.push('Firebase: preencha projectId, applicationId, apiKey e senderId (ou importe o google-services.json).');
   }
   return errs;

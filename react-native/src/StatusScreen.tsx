@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
+import {Platform} from 'react-native';
 import {Info, Btn, Note, Screen, Section} from './ui';
 import {
   MC,
@@ -75,7 +76,7 @@ export default function StatusScreen() {
         <Info label="Versão do SDK nativo" value={st.sdkVersion} />
         <Info label="Estado" value={st.initMessage} tone={ok ? 'ok' : 'err'} />
         <Info label="Pacote" value={st.packageName} />
-        <Info label="Android API" value={st.androidApi} />
+        {Platform.OS === 'android' && <Info label="Android API" value={st.androidApi} />}
         <Info label="Último registro confirmado" value={st.lastRegistration} />
       </Section>
       <Section title="Configuração ativa (Marketing Cloud)">
@@ -88,12 +89,14 @@ export default function StatusScreen() {
         <Info label="PI Analytics" value={a.piAnalyticsEnabled} />
         <Info label="Atrasar registro até Contact Key" value={a.delayRegistrationUntilContactKeyIsSet} />
       </Section>
-      <Section title="Firebase / FCM">
+      <Section title={Platform.OS === 'android' ? 'Firebase / FCM' : 'Push (APNs)'}>
+        {Platform.OS === 'android' && (<>
         <Info label="FirebaseApp inicializado" value={st.firebaseReady} tone={st.firebaseReady ? 'ok' : 'err'} />
         <Info label="Project ID" value={st.appliedFirebase.projectId} />
         <Info label="Application ID" value={st.appliedFirebase.applicationId} />
         <Info label="Sender ID" value={st.appliedFirebase.senderId} />
-        <Info label="Token FCM" value={extra.fcm} />
+        </>)}
+        <Info label={Platform.OS === 'android' ? 'Token FCM' : 'Token APNs'} value={extra.fcm} />
         <Info label="Permissão de notificação" value={extra.notif} tone={extra.notif ? 'ok' : 'warn'} />
       </Section>
       <Section title="Dispositivo / Contato (SDK)">
