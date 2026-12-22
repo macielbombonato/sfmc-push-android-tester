@@ -1,0 +1,28 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Credenciais reais: nunca versionar
+mc-config.json
+google-services.json
+*.keystore
+*.jks
+.env
+.env.*
+*service-account*.json
+*firebase-adminsdk*.json
+*.p8
+*.p12
+*.pem
+*.apk
+*.aab
+
+# Artefatos locais / de ferramentas
+.kotlin/
+.cursor/
+*.log
+*.hprof

@@ -1,0 +1,18 @@
+{
+  "appId": "00000000-0000-4000-8000-000000000000",
+  "accessToken": "TROQUE_POR_TOKEN_DE_24_CHARS",
+  "mid": "000000000",
+  "serverUrl": "https://SEU_SUBDOMINIO.device.marketingcloudapis.com/",
+  "inboxEnabled": true,
+  "analyticsEnabled": true,
+  "piAnalyticsEnabled": false,
+  "geofencingEnabled": false,
+  "proximityEnabled": false,
+  "delayRegistrationUntilContactKeyIsSet": false,
+  "firebase": {
+    "projectId": "seu-projeto-firebase",
+    "applicationId": "1:000000000000:android:0000000000000000",
+    "apiKey": "TROQUE_PELA_API_KEY_DO_FIREBASE",
+    "senderId": "000000000000"
+  }
+}
