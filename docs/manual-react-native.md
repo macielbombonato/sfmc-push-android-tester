@@ -25,6 +25,8 @@ Guia para equipes de desenvolvimento de clientes. Baseado no app de referência 
 
 ## 1. Visão geral
 
+> 📖 **Documentação oficial:** [React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native.html) · [Unified React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/unified-react-native-setup.html)
+
 ```mermaid
 flowchart LR
   MC[Marketing Cloud] -->|FCM v1| FCM[Firebase Cloud Messaging]
@@ -44,13 +46,19 @@ Pré-requisitos: Node 20+, JDK 17+, Android Studio, emulador com **Google Play**
 3. A conta de serviço fica **só** no Marketing Cloud. Ela nunca vai para o app nem para o git.
 
 ## 3. Instalar o plugin
+
+> 📖 **Documentação oficial:** [React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native.html) · [Unified React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/unified-react-native-setup.html)
 ```bash
 npm install react-native-marketingcloudsdk@9.0.0
 ```
-- Se o projeto usa Nova Arquitetura, valide a compatibilidade do plugin; o app de referência usa a arquitetura antiga (`newArchEnabled=false` em `android/gradle.properties`).
+- > ⚠️ A documentação oficial recomenda o **React Native Unified Plugin** para integrações novas; o plugin `react-native-marketingcloudsdk` usado por este app é o plugin "existente" (ainda suportado). Avalie o Unified antes de iniciar um projeto novo.
+
+Se o projeto usa Nova Arquitetura, valide a compatibilidade do plugin; o app de referência usa a arquitetura antiga (`newArchEnabled=false` em `android/gradle.properties`).
 - Autolinking registra o módulo; não é preciso `react-native link`.
 
 ## 4. Configuração nativa Android (obrigatória)
+
+> 📖 **Documentação oficial:** [Configure the React Native Plugin for Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native_android.html)
 
 ### 4.1 Repositório Maven do SDK — `android/build.gradle`
 ```gradle
@@ -105,7 +113,7 @@ override fun onCreate() {
       setApplicationId("<APP_ID_UUID>")
       setAccessToken("<ACCESS_TOKEN_24_CHARS>")
       setMid("<MID>")
-      setSenderId("<project_number>")                       // Sender ID do Firebase
+      setSenderId("<project_number>")                       // só se o MC for o ÚNICO SDK de push (veja a seção 10: com outras fontes, REMOVA)
       setMarketingCloudServerUrl("https://<subdominio>.device.marketingcloudapis.com/")
       setInboxEnabled(true)
       setAnalyticsEnabled(true)
@@ -143,6 +151,8 @@ O SDK traz um serviço padrão (`MCFirebaseMessagingService`, prioridade `-1`); 
 Drawable monocromático (silhueta branca), ex.: `android/app/src/main/res/drawable/ic_notification.xml`.
 
 ## 5. Usar o SDK pelo JavaScript
+
+> 📖 **Documentação oficial:** [React Native Plugin for Engagement API Reference](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/references/engagement-mobile-sdk-reference/react-plugin-api-reference.html)
 ```ts
 import MCReactModule, {CustomEvent} from 'react-native-marketingcloudsdk';
 ```
@@ -157,6 +167,8 @@ if (Platform.OS === 'android' && Platform.Version >= 33)
 Sem ela o push chega mas não aparece.
 
 ## 6. Push
+
+> 📖 **Documentação oficial:** [Push Notifications for Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_push_notifications_android.html)
 Checklist: Firebase/FCM v1 → conta de serviço no MC → App ID/Token/URL/MID corretos → `SFMCSdk.configure` no `Application` → serviço FCM repassando ao SDK → permissão concedida → token entregue ao SDK → registro (há `deviceId`) → contato com a mesma contact key → envio ao contato correto.
 ```ts
 await MC.enablePush();
@@ -164,6 +176,8 @@ console.log(await MC.getSystemToken(), await MC.getDeviceId());
 ```
 
 ## 7. Cliente: contact key, atributos e tags
+
+> 📖 **Documentação oficial:** [Set Contact Attributes and Tags](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_attributes_tags.html) · [Delay Registrations Until Contact Key is Set on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_contact_dissociation_delay_android.html)
 ```ts
 await MC.setContactKey('<SUBSCRIBER_KEY>');            // após o login
 await MC.setAttribute('FirstName', '<nome>');
@@ -174,6 +188,8 @@ await MC.addTag('<tag>');                               // removeTag para remove
 A contact key deve coincidir com a Subscriber Key no Contact Builder. Atributos devem existir como atributos de perfil no MC para serem usados em segmentação/personalização. Em logout, troque/limpe a contact key conforme a regra de negócio. Opcional: `setDelayRegistrationUntilContactKeyIsSet(true)` na config nativa evita registrar aparelhos anônimos.
 
 ## 8. Inbox
+
+> 📖 **Documentação oficial:** [Inbox Messages](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages.html) · [Inbox (referência React)](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/references/engagement-mobile-sdk-reference/inbox.html)
 1. Config nativa: `setInboxEnabled(true)` (seção 4.4). No MC: Inbox habilitado no app e mensagem criada com tipo **que inclui Inbox**, com validade.
 2. JS:
 ```ts
@@ -190,6 +206,8 @@ DeviceEventEmitter.addListener('onInboxMessagesChanged', (list) => setMsgs(list)
 Campos da mensagem: `id, subject, title, alert, sound, read, deleted, media{altText,url}, startDateUtc, sendDateUtc, endDateUtc, custom, keys`.
 
 ## 9. In-app messages
+
+> 📖 **Documentação oficial:** [Implement In-App Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_in-app_messages_android.html)
 O SDK nativo exibe as in-app automaticamente com o app em primeiro plano (banner/modal/tela cheia), conforme regras de prioridade/frequência definidas na mensagem. Não há API JS para controlá-las: crie a mensagem no MC (Mobile Push → In-App Messages), garanta contact key e analytics habilitados, abra o app e aguarde a sincronização (pode levar minutos). Eventos customizados disparam in-app por regra de evento:
 ```ts
 MC.track(new CustomEvent('<nome_do_evento>', {chave: 'valor'}));
@@ -198,7 +216,11 @@ Para controlar a exibição (suprimir/adiar), use o `InAppMessageManager.EventLi
 
 ## 10. Múltiplas fontes de push (Firebase próprio + Marketing Cloud)
 
+> 📖 **Documentação oficial:** [Troubleshoot Multiple Push SDKs on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android_multiple_push_sdks.html)
+
 Cenário: o app já recebe push do seu backend/Firebase (muitas vezes via **`@react-native-firebase/messaging`**) e agora precisa também do Marketing Cloud.
+
+> A documentação oficial avisa: integrar vários SDKs de push no mesmo app é possível, mas a Salesforce **não garante resultados confiáveis**, e o outro provedor também precisa permitir múltiplos provedores.
 
 ### Por que há conflito
 - O Android entrega cada mensagem FCM a **um único** `FirebaseMessagingService` do app (o de maior prioridade). O `@react-native-firebase/messaging` registra o dele (`ReactNativeFirebaseMessagingService`); o SDK do MC traz o `MCFirebaseMessagingService` (prioridade `-1`); o seu próprio serviço tem prioridade `0`. **Só um recebe**, e os outros ficam sem as mensagens.
@@ -236,7 +258,7 @@ Sem RN Firebase (sua fonte é só um backend próprio via FCM): use o serviço d
 
 ### Checklist de convivência
 1. **Um só dono** de `MESSAGING_EVENT`; remova duplicatas com `tools:node="remove"`.
-2. **Mesmo projeto Firebase** → um token, entregue às duas fontes (`onNewToken` acima + `getToken()` do RN Firebase no JS). **Projetos diferentes** → crie `FirebaseApp` secundário para um deles e informe o `senderId` correspondente na config do MC; exige teste em aparelho real.
+2. **Não defina o `SenderId`** na config do SDK quando houver outro SDK de push (orientação oficial): com `SenderId`, o SDK busca o token no Firebase por conta própria e pode registrar um token inconsistente. Entregue o token **você mesmo** com `setPushToken` (no `onNewToken` e na inicialização). Com **projetos Firebase diferentes**, obtenha o token do `FirebaseApp` que o MC usa e entregue-o ao SDK do mesmo modo; esse arranjo exige teste em aparelho real.
 3. **Notificação vs data:** mensagens "notification" do seu backend, com o app em segundo plano, são exibidas pelo sistema e não passam por `onMessageReceived`. Use **data messages** se precisar roteá-las. Os pushes do MC são tratados pelo SDK.
 4. **Canais** distintos por origem (importância/som por fonte); **IDs de notificação** que não colidam.
 5. **Toque na notificação:** o MC usa o `urlHandler`/`PendingIntent` da config; direcione deep links das duas fontes ao mesmo roteador de navegação do app.
@@ -249,6 +271,8 @@ Sem RN Firebase (sua fonte é só um backend próprio via FCM): use o serviço d
 - Limpe os dados do app e repita (token novo registrado nas duas fontes).
 
 ## 11. Testes e diagnóstico
+
+> 📖 **Documentação oficial:** [Troubleshoot Issues on Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android.html)
 - `adb logcat | grep -iE "SFMC|MarketingCloud|ReactNativeJS"`; `MC.enableLogging()`; `MC.logSdkState()`.
 - Verifique SDK iniciado, token FCM, `deviceId`, permissão concedida. No MC, *Contact Builder → contato → Mobile Push* mostra o aparelho.
 - Debug builds precisam do Metro, a menos que você embuta o bundle (`debuggableVariants = []` no bloco `react {}` de `android/app/build.gradle`, como no app de referência).
@@ -274,3 +298,18 @@ cp ~/Downloads/google-services.json .      # opcional
 ./react-native/run.sh                      # npm install (1ª vez), emulador, build com JS embutido, instala e preenche o app
 ```
 `.env` (todos opcionais, ignorados pelo git): `AppID`, `AccessToken`, `AppEndpoint`, `MID` e `SUBSCRIBER_KEY`, `FIRST_NAME` (também aceita `FISRT_NAME`), `LAST_NAME`, `EMAIL` (preenchem as abas **SDK** e **Cliente**). Abas: **Estado**, **SDK**, **Cliente**, **Inbox**, **Recursos**.
+
+## 15. Referências oficiais (Salesforce)
+
+| Tema | Link |
+|---|---|
+| Plugin React Native (usado neste app) | [React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native.html) · [Configure the React Native Plugin for Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native_android.html) |
+| Plugin React Native **Unified** (recomendado para integrações novas) | [Unified React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/unified-react-native-setup.html) |
+| Referência da API do plugin | [React Native Plugin for Engagement API Reference](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/references/engagement-mobile-sdk-reference/react-plugin-api-reference.html) |
+| Integração do SDK Android | [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html) |
+| Push no Android | [Push Notifications for Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_push_notifications_android.html) |
+| Contact key, atributos e tags | [Set Contact Attributes and Tags](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_attributes_tags.html) |
+| Inbox | [Inbox Messages](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages.html) · [Inbox (referência React)](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/references/engagement-mobile-sdk-reference/inbox.html) |
+| In-app | [Implement In-App Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_in-app_messages_android.html) |
+| Vários SDKs de push | [Troubleshoot Multiple Push SDKs on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android_multiple_push_sdks.html) |
+| Solução de problemas | [Troubleshoot Issues on Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android.html) |

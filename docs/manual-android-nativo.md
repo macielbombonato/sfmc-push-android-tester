@@ -2,7 +2,7 @@
 
 Guia para equipes de desenvolvimento de clientes. Baseado no app de referência deste repositório (`android-native/`, Kotlin + Jetpack Compose, MobilePush SDK **11.1.0**). Todos os valores abaixo são **placeholders**: nunca versione tokens, `google-services.json` ou chaves de serviço.
 
-> Documentação oficial: <https://developer.salesforce.com/docs/marketing/mobilepush/guide/overview.html> (conferir sempre a versão mais recente do SDK).
+> Documentação oficial: <https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html> (conferir sempre a versão mais recente do SDK).
 
 ## Sumário
 1. [Visão geral e pré-requisitos](#1-visão-geral-e-pré-requisitos)
@@ -24,6 +24,8 @@ Guia para equipes de desenvolvimento de clientes. Baseado no app de referência 
 ---
 
 ## 1. Visão geral e pré-requisitos
+
+> 📖 **Documentação oficial:** [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html)
 
 ```mermaid
 flowchart LR
@@ -63,6 +65,8 @@ flowchart LR
 
 ## 4. Adicionar o SDK ao projeto
 
+> 📖 **Documentação oficial:** [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html)
+
 `settings.gradle.kts`:
 ```kotlin
 dependencyResolutionManagement {
@@ -95,6 +99,8 @@ plugins { id("com.google.gms.google-services") } // opção A (recomendada): usa
 A permissão `POST_NOTIFICATIONS` precisa ser **pedida em runtime** no Android 13+ (`ActivityResultContracts.RequestPermission`). Sem ela, o push chega mas **não aparece**.
 
 ## 5. Inicializar o SDK
+
+> 📖 **Documentação oficial:** [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html) · [Javadoc do SDK Android](https://salesforce-marketingcloud.github.io/MarketingCloudSDK-Android/)
 
 Regra de ouro: configure em **`Application.onCreate`** (não em Activity). O SDK precisa estar pronto quando o app é acordado em segundo plano por um push.
 
@@ -148,6 +154,8 @@ FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
 
 ## 6. Receber push (FCM → SDK)
 
+> 📖 **Documentação oficial:** [Push Notifications for Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_push_notifications_android.html)
+
 Crie um serviço que recebe do FCM e entrega ao SDK **somente** as mensagens do Marketing Cloud:
 
 ```kotlin
@@ -172,6 +180,8 @@ Checklist para o push funcionar: Firebase configurado e FCM v1 habilitado → co
 
 ## 7. Identificar o cliente (contact key, atributos, tags)
 
+> 📖 **Documentação oficial:** [Set Contact Attributes and Tags](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_attributes_tags.html) · [Delay Registrations Until Contact Key is Set on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_contact_dissociation_delay_android.html)
+
 Sem contact key o aparelho fica "anônimo" e a segmentação/jornada não encontra o contato. Defina após o login do usuário:
 
 ```kotlin
@@ -192,6 +202,8 @@ SFMCSdk.requestSdk { sdk ->
 - O registro é enviado automaticamente pelo SDK em mudanças; no app de referência o botão **Enviar registro** força isso e mostra o `deviceId`.
 
 ## 8. Inbox
+
+> 📖 **Documentação oficial:** [Inbox Messages](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages.html) · [Implement Inbox Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages_android.html) · [Alert + Inbox Messages (Android)](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages_android_alert_messages.html)
 
 O Inbox é uma lista persistente de mensagens dentro do app.
 
@@ -214,6 +226,8 @@ Se a lista vier vazia: confira se o Inbox está habilitado no app MC e no SDK, s
 
 ## 9. In-app messages
 
+> 📖 **Documentação oficial:** [Implement In-App Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_in-app_messages_android.html)
+
 Mensagens que aparecem dentro do app (banner, modal, tela cheia).
 
 - Criar em **Mobile Push → In-App Messages** (ou jornada) e associar ao app/contato; o SDK baixa as mensagens com o registro/sincronização e as exibe quando o app está **em primeiro plano**.
@@ -229,11 +243,17 @@ InAppMessagingFeature.requestSdk { it.getInAppMessageManager().setInAppMessageLi
 
 ## 10. Personalizar notificações e tratar o toque
 
+> 📖 **Documentação oficial:** [Push Notifications for Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_push_notifications_android.html)
+
 `NotificationCustomizationOptions.create(iconRes, launchIntentProvider, channelIdProvider)`: o segundo parâmetro devolve o `PendingIntent` aberto ao tocar (use `message.url` para deep link; sem URL, abra a launcher activity). Passe `null` no terceiro para usar o canal padrão do SDK (ou informe seu `channelId` para controlar importância/som). Use `PendingIntent.FLAG_IMMUTABLE` no Android 12+.
 
 ## 11. Múltiplas fontes de push (Firebase próprio + Marketing Cloud)
 
+> 📖 **Documentação oficial:** [Troubleshoot Multiple Push SDKs on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android_multiple_push_sdks.html)
+
 Cenário: o app já recebe push de um backend próprio/Firebase (FCM direto, Firebase Console, Cloud Functions) e agora precisa **também** receber do Marketing Cloud.
+
+> A documentação oficial avisa: integrar vários SDKs de push no mesmo app é possível, mas a Salesforce **não garante resultados confiáveis**, e o outro provedor também precisa permitir múltiplos provedores.
 
 ### Por que há conflito
 - O Android entrega as mensagens do FCM a **um único** `FirebaseMessagingService` por app (o de maior prioridade no manifesto). Dois serviços com a mesma `intent-filter` **não** recebem cópias: só um é chamado.
@@ -262,7 +282,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
 
 ### Checklist de convivência
 1. **Um só serviço** `MESSAGING_EVENT` no seu manifesto (remova duplicatas de libs de terceiros, ou faça-o herdar delas: veja o item 6).
-2. **Mesmo projeto Firebase?** Sim → um token, tudo acima basta. **Projetos diferentes** (seu push usa o projeto A e o MC usa o B): crie um `FirebaseApp` secundário para uma das fontes (`FirebaseApp.initializeApp(ctx, options, "mc")`), obtenha o token por esse app (`FirebaseMessaging` do app secundário) e entregue ao SDK com `setPushToken`; e informe o `senderId` correto na config do MC (`setSenderId`). Teste em dispositivo real; esse arranjo é menos comum e exige validação.
+2. **Não defina o `SenderId`** na config do SDK (`setSenderId`) quando houver outro SDK de push — orientação oficial: com `SenderId`, o SDK busca o token no Firebase sozinho e pode registrar um token inconsistente com o Engagement. Entregue o token com `setPushToken` na inicialização e no `onNewToken` (sem isso o MC não consegue enviar). **Projetos Firebase diferentes** (push próprio no projeto A, MC no B): obtenha o token do `FirebaseApp` que o MC usa e entregue-o ao SDK; arranjo menos comum, exige teste em aparelho real.
 3. **Notificações exibidas por quem?** Mensagens do MC são exibidas pelo SDK (`handleMessage`). Mensagens "notification" do seu backend, quando o app está em segundo plano, são exibidas pelo próprio sistema sem passar por `onMessageReceived`; use **data messages** se precisa interceptá-las.
 4. **Canais de notificação:** use canais distintos (ex.: `app_proprio` e o canal do SDK ou o seu via `channelIdProvider`) para o usuário controlar cada fonte.
 5. **IDs de notificação:** o SDK gera ids próprios; use faixa/ids diferentes nas suas para uma não substituir a outra.
@@ -276,6 +296,8 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
 - Reinstale/limpe dados e repita para garantir que ambos registram o token novo.
 
 ## 12. Testes e diagnóstico
+
+> 📖 **Documentação oficial:** [Troubleshoot Issues on Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android.html)
 - `adb logcat | grep -iE "SFMC|MCTester|MarketingCloud"` (nível `VERBOSE` em debug).
 - Confirmar: SDK `SUCCESS`, token FCM obtido, evento de registro com `deviceId`, permissão de notificação concedida.
 - No MC: **Contact Builder → contato → Mobile Push** mostra o aparelho registrado; teste enviando por **Mobile Push → Send** ou jornada para o contato de teste.
@@ -303,3 +325,19 @@ cp ~/Downloads/google-services.json .   # opcional
 ./android-native/run.sh           # abre o emulador, instala e preenche o app
 ```
 Campos do `.env` (todos opcionais, ignorados pelo git): `AppID`, `AccessToken`, `AppEndpoint`, `MID` (SDK) e `SUBSCRIBER_KEY`, `FIRST_NAME` (aceita também `FISRT_NAME`), `LAST_NAME`, `EMAIL` (perfil do cliente, preenchem a aba **Cliente**). Abas do app: **Estado**, **SDK**, **Cliente**, **Inbox**, **In-app/Recursos**.
+
+## 16. Referências oficiais (Salesforce)
+
+Todas as páginas abaixo são da documentação oficial; confira sempre a versão vigente do SDK.
+
+| Tema | Link |
+|---|---|
+| Integração do SDK Android | [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html) |
+| Push no Android | [Push Notifications for Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_push_notifications_android.html) |
+| Contact key, atributos e tags | [Set Contact Attributes and Tags](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_attributes_tags.html) |
+| Atrasar o registro até haver contact key | [Delay Registrations Until Contact Key is Set on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_register_contacts_devices_contact_dissociation_delay_android.html) |
+| Inbox | [Inbox Messages](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages.html) · [Implement Inbox Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages_android.html) · [Alert + Inbox Messages (Android)](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_inbox_messages_android_alert_messages.html) |
+| In-app | [Implement In-App Messaging on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_in-app_messages_android.html) |
+| Vários SDKs de push | [Troubleshoot Multiple Push SDKs on Android](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android_multiple_push_sdks.html) |
+| Solução de problemas | [Troubleshoot Issues on Android Apps](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_troubleshooting_android.html) |
+| Referência de classes | [Javadoc do SDK Android](https://salesforce-marketingcloud.github.io/MarketingCloudSDK-Android/) |

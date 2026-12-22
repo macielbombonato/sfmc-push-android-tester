@@ -39,3 +39,7 @@ Nunca versione `.env`, `google-services.json`, chaves de serviço (`*firebase-ad
 ## Observação
 
 Os dois apps podem usar o mesmo pacote (o do `google-services.json`); instalar um substitui o outro no emulador.
+
+## Documentação oficial
+
+Os manuais citam a documentação oficial da Salesforce em cada seção (“📖 Documentação oficial”) e numa tabela final de referências. Ponto de partida: [Integrate the MobilePush Android SDK](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/engagement_sdk_guide_integrate_android.html) · [React Native Plugin](https://developer.salesforce.com/docs/marketing/mobile-unified-sdk/guide/mc_engagement_development_frameworks_react_native.html).
