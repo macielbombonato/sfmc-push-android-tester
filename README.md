@@ -9,12 +9,19 @@ Apps de teste do **Salesforce Marketing Cloud Engagement (MobilePush)** em Andro
 
 Os dois abrem o emulador Android (ou reaproveitam o que já está aberto), instalam o app e o iniciam. As configurações digitadas no app ficam salvas no emulador.
 
+## Manuais para equipes de desenvolvimento
+
+Passo a passo completo (Firebase, Marketing Cloud, SDK, push, inbox, in-app, **convivência com outras fontes de push**):
+
+- [Android nativo](docs/manual-android-nativo.md)
+- [React Native (Android)](docs/manual-react-native.md)
+
 ## Configuração compartilhada (raiz do repositório)
 
 Ambos os scripts leem, a cada execução, estes arquivos **opcionais** da raiz (todos ignorados pelo git):
 
 - `google-services.json` — baixado do Firebase; preenche os campos do Firebase e define o pacote do app.
-- `.env` — copie de `.env.example` e preencha `AppID`, `AccessToken`, `AppEndpoint`, `MID`.
+- `.env` — copie de `.env.example` e preencha `AppID`, `AccessToken`, `AppEndpoint`, `MID` (SDK) e `SUBSCRIBER_KEY`, `FIRST_NAME` (aceita também `FISRT_NAME`), `LAST_NAME`, `EMAIL` (aba Cliente do app).
 
 ## Estrutura
 

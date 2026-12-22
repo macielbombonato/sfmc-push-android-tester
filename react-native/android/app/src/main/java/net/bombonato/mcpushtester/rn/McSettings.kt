@@ -50,6 +50,7 @@ class McSettings(context: Context) {
                     if (incoming.has(k)) merged.put(k, incoming.getString(k))
                 }
                 saveSdk(merged.toString())
+                incoming.optJSONObject("profile")?.let { importProfile(it) }
                 imported = true
             } catch (_: Exception) {
             } finally {
@@ -57,6 +58,26 @@ class McSettings(context: Context) {
             }
         }
         return imported
+    }
+
+    /** Bloco `profile` (do .env): contactKey + FirstName/LastName/EmailAddress → perfil (kv "profile"). */
+    private fun importProfile(inc: JSONObject) {
+        val cur = runCatching { JSONObject(getItem("profile") ?: "{}") }.getOrDefault(JSONObject())
+        val std = cur.optJSONArray("standard") ?: JSONArray()
+        for (k in listOf("FirstName", "LastName", "EmailAddress")) {
+            if (!inc.has(k)) continue
+            var found = false
+            for (i in 0 until std.length()) {
+                val o = std.getJSONObject(i)
+                if (o.optString("key") == k) { o.put("value", inc.getString(k)); found = true }
+            }
+            if (!found) std.put(JSONObject().put("key", k).put("value", inc.getString(k)))
+        }
+        cur.put("standard", std)
+        if (inc.has("contactKey")) cur.put("contactKey", inc.getString("contactKey"))
+        if (!cur.has("custom")) cur.put("custom", JSONArray())
+        if (!cur.has("tags")) cur.put("tags", JSONArray())
+        setItem("profile", cur.toString())
     }
 
     /** google-services.json → {projectId, applicationId, apiKey, senderId}; null se não for um. */

@@ -157,6 +157,7 @@ class SettingsStore(context: Context) {
                 val result = parseImport(file.readText(), loadSdk(), loadFirebase())
                 result.firebase?.let { saveFirebase(it); imported = true }
                 result.sdk?.let { saveSdk(it); imported = true }
+                if (name == "mc-config.json" && importProfile(JSONObject(file.readText()))) imported = true
             } catch (e: Exception) {
                 // arquivo inválido: ignora
             } finally {
@@ -164,6 +165,20 @@ class SettingsStore(context: Context) {
             }
         }
         return imported
+    }
+
+    /** Bloco `profile` do mc-config.json (vem do .env): contactKey + FirstName/LastName/EmailAddress. */
+    private fun importProfile(root: JSONObject): Boolean {
+        val inc = root.optJSONObject("profile") ?: return false
+        val cur = loadProfile()
+        val std = cur.standard.toMutableList()
+        for (k in listOf("FirstName", "LastName", "EmailAddress")) {
+            if (!inc.has(k)) continue
+            val i = std.indexOfFirst { it.key == k }
+            if (i >= 0) std[i] = KeyValue(k, inc.getString(k)) else std += KeyValue(k, inc.getString(k))
+        }
+        saveProfile(cur.copy(contactKey = inc.optString("contactKey", cur.contactKey), standard = std))
+        return true
     }
 
     // ---- Importação de JSON ----

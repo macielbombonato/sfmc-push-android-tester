@@ -119,6 +119,20 @@ if [ -n "$ENV_FILE" ]; then
   add_field AccessToken TOKEN accessToken
   add_field MID MID mid
   add_field AppEndpoint APPENDPOINT serverUrl
+  # Cliente/contato (perfil): SUBSCRIBER_KEY, FIRST_NAME (aceita também a grafia FISRT_NAME), LAST_NAME, EMAIL.
+  PROFILE_JSON=""
+  add_profile() {  # $1=chave do .env  $2=exemplo  $3=campo do JSON
+    local v; v="$(env_get "$1" || true)"
+    [ -z "$v" ] || [ "$v" = "$2" ] && return 0
+    v="${v//\\/\\\\}"; v="${v//\"/\\\"}"
+    PROFILE_JSON="${PROFILE_JSON:+$PROFILE_JSON,}\"$3\":\"$v\""
+  }
+  add_profile SUBSCRIBER_KEY SUBSCRIBER_KEY contactKey
+  add_profile FIRST_NAME FIRST_NAME FirstName
+  add_profile FISRT_NAME FIRST_NAME FirstName
+  add_profile LAST_NAME LAST_NAME LastName
+  add_profile EMAIL EMAIL EmailAddress
+  [ -z "$PROFILE_JSON" ] || MC_JSON="${MC_JSON:+$MC_JSON,}\"profile\":{$PROFILE_JSON}"
   if [ -n "$MC_JSON" ]; then
     log "Enviando dados do .env para o app..."
     "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
