@@ -8,6 +8,10 @@
 #   ./run.sh --list          # lista os AVDs disponíveis
 #   ./run.sh --wipe          # APAGA os dados do emulador (inclui as configs salvas no app!)
 #
+# Se existir um google-services.json na raiz do projeto, seus dados (projectId, applicationId,
+# apiKey, senderId) são copiados para dentro do app a cada execução. O emulador, se já estiver
+# no ar, é mantido; o app é fechado e reaberto com a configuração nova.
+#
 # As configurações digitadas no app ficam no armazenamento do emulador e são MANTIDAS entre
 # execuções: este script instala por cima (nunca desinstala) e nunca apaga dados do emulador,
 # salvo com --wipe.
@@ -15,8 +19,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+GS_FILE="google-services.json"   # opcional, na raiz do projeto (ignorado pelo git)
 PKG="net.bombonato.mcpushtester"
-ACTIVITY="$PKG/.MainActivity"
+# Se houver google-services.json, o app usa o mesmo package_name dele (o App ID do Firebase é
+# atrelado ao pacote).
+if [ -f "$GS_FILE" ]; then
+  GS_PKG="$(grep -m1 '"package_name"' "$GS_FILE" | sed -E 's/.*"package_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')"
+  [ -n "$GS_PKG" ] && PKG="$GS_PKG"
+fi
+ACTIVITY="$PKG/net.bombonato.mcpushtester.MainActivity"
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
 ADB="$ANDROID_HOME/platform-tools/adb"
 EMULATOR="$ANDROID_HOME/emulator/emulator"
@@ -73,10 +84,22 @@ done
 
 # 2) Compila e instala por cima (preserva as configurações salvas no app).
 log "Compilando e instalando o app..."
-./gradlew :app:installDebug --console=plain -q
+./gradlew :app:installDebug -PappPackage="$PKG" --console=plain -q
 
-# 3) Abre o app.
-log "Abrindo o app..."
+# 3) google-services.json: se existir na raiz, é copiado para dentro do app a CADA execução
+#    (o app importa no início e atualiza os campos do Firebase). Se não existir, nada muda.
+if [ -f "$GS_FILE" ]; then
+  log "Enviando $GS_FILE para o app (pacote $PKG)..."
+  "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
+  "$ADB" shell "run-as $PKG sh -c 'cat > files/google-services.json'" < "$GS_FILE" \
+    || { "$ADB" shell "run-as $PKG mkdir -p files" && \
+         "$ADB" shell "run-as $PKG sh -c 'cat > files/google-services.json'" < "$GS_FILE"; } \
+    || die "Não consegui copiar $GS_FILE para o app."
+fi
+
+# 4) Fecha o app (se estiver aberto) e abre de novo com a configuração atual.
+log "Reiniciando o app..."
+"$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
 "$ADB" shell am start -n "$ACTIVITY" >/dev/null
 
 cat <<EOF
@@ -84,5 +107,7 @@ cat <<EOF
 ✔ Pronto! O app está aberto no emulador ($AVD_NAME).
   • Config salva no app é mantida entre execuções (use --wipe só se quiser zerar).
   • Log do app:  $ADB logcat | grep MCTester
+  • Pacote do app: $PKG
+  • Coloque o google-services.json na raiz do projeto: a cada ./run.sh o Firebase do app é atualizado.
   • Primeira vez? Aba SDK → preencha → "Salvar e aplicar".
 EOF

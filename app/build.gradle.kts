@@ -11,7 +11,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "net.bombonato.mcpushtester"
+        // O run.sh passa -PappPackage=<package_name do google-services.json> para o app casar com o
+        // Firebase do usuário (o App ID do Firebase é atrelado ao nome do pacote).
+        applicationId = (project.findProperty("appPackage") as String?)?.takeIf { it.isNotBlank() }
+            ?: "net.bombonato.mcpushtester"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

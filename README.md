@@ -53,6 +53,10 @@ Recebe push real, in-app message e inbox, e permite mudar toda a configuração 
 
 As configurações digitadas no app (SDK, Firebase, cliente, campos customizados, tags) são **salvas automaticamente** e mantidas entre execuções: o script instala por cima, sem desinstalar nem apagar dados.
 
+**google-services.json automático:** coloque o arquivo (baixado do Firebase) na **raiz do projeto**. Ele é ignorado pelo git. A cada `./run.sh` o script copia o arquivo para dentro do app, que atualiza os campos do Firebase (projectId, applicationId, apiKey, senderId), mesmo que já existam valores salvos. Sem o arquivo, a config salva é mantida. Com o emulador já aberto, ele é mantido e só o app fecha e reabre com a configuração nova.
+
+O `package_name` do `google-services.json` passa a ser o pacote do app (o App ID do Firebase é atrelado ao pacote). Os campos do Marketing Cloud (App ID, Access Token, MID, URL) não vêm desse arquivo e continuam sendo preenchidos na aba SDK.
+
 Passo a passo manual (equivalente):
 
 ```bash

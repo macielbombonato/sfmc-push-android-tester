@@ -143,6 +143,24 @@ class SettingsStore(context: Context) {
         prefs.edit().putString("sentTags", JSONArray(tags.toList()).toString()).apply()
     }
 
+    /**
+     * Se o run.sh deixou `files/google-services.json` no app, importa os campos do Firebase
+     * (sobrescrevendo os atuais) e apaga o arquivo. Retorna true se importou.
+     */
+    fun importPendingGoogleServices(): Boolean {
+        val file = java.io.File(appContext.filesDir, "google-services.json")
+        if (!file.exists()) return false
+        return try {
+            val result = parseImport(file.readText(), loadSdk(), loadFirebase())
+            result.firebase?.let { saveFirebase(it) }
+            result.firebase != null
+        } catch (e: Exception) {
+            false
+        } finally {
+            file.delete()
+        }
+    }
+
     // ---- Importação de JSON ----
 
     /**
