@@ -148,17 +148,22 @@ class SettingsStore(context: Context) {
      * (sobrescrevendo os atuais) e apaga o arquivo. Retorna true se importou.
      */
     fun importPendingGoogleServices(): Boolean {
-        val file = java.io.File(appContext.filesDir, "google-services.json")
-        if (!file.exists()) return false
-        return try {
-            val result = parseImport(file.readText(), loadSdk(), loadFirebase())
-            result.firebase?.let { saveFirebase(it) }
-            result.firebase != null
-        } catch (e: Exception) {
-            false
-        } finally {
-            file.delete()
+        // google-services.json (Firebase) e mc-config.json (gerado pelo run.sh a partir do .env).
+        var imported = false
+        for (name in listOf("google-services.json", "mc-config.json")) {
+            val file = java.io.File(appContext.filesDir, name)
+            if (!file.exists()) continue
+            try {
+                val result = parseImport(file.readText(), loadSdk(), loadFirebase())
+                result.firebase?.let { saveFirebase(it); imported = true }
+                result.sdk?.let { saveSdk(it); imported = true }
+            } catch (e: Exception) {
+                // arquivo inválido: ignora
+            } finally {
+                file.delete()
+            }
         }
+        return imported
     }
 
     // ---- Importação de JSON ----

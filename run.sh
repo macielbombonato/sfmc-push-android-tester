@@ -97,6 +97,35 @@ if [ -f "$GS_FILE" ]; then
     || die "Não consegui copiar $GS_FILE para o app."
 fi
 
+# 3b) .env (opcional, na raiz, ignorado pelo git): AccessToken, AppID, AppEndpoint, MID.
+#     Mesmo modelo do google-services.json: a cada execução os valores atualizam o app.
+#     Chaves ausentes/vazias ou ainda com o valor de exemplo (TOKEN, APPID...) são ignoradas.
+env_get() {  # lê CHAVE do .env sem executar o arquivo
+  grep -E "^[[:space:]]*$1[[:space:]]*=" .env | tail -1 | sed -E "s/^[^=]*=[[:space:]]*//; s/[[:space:]]+\$//; s/\r\$//; s/^\"(.*)\"\$/\\1/; s/^'(.*)'\$/\\1/"
+}
+if [ -f .env ]; then
+  MC_JSON=""
+  add_field() {  # $1=chave do .env  $2=exemplo  $3=campo do JSON
+    local v; v="$(env_get "$1" || true)"
+    [ -z "$v" ] || [ "$v" = "$2" ] && return 0
+    v="${v//\\/\\\\}"; v="${v//\"/\\\"}"
+    MC_JSON="${MC_JSON:+$MC_JSON,}\"$3\":\"$v\""
+  }
+  add_field AppID APPID appId
+  add_field AccessToken TOKEN accessToken
+  add_field MID MID mid
+  add_field AppEndpoint APPENDPOINT serverUrl
+  if [ -n "$MC_JSON" ]; then
+    log "Enviando dados do .env para o app..."
+    "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    "$ADB" shell "run-as $PKG mkdir -p files" >/dev/null 2>&1 || true
+    printf '{%s}' "$MC_JSON" | "$ADB" shell "run-as $PKG sh -c 'cat > files/mc-config.json'" \
+      || die "Não consegui copiar o .env para o app."
+  else
+    log ".env encontrado, mas sem valores preenchidos (ainda com os de exemplo) — ignorado."
+  fi
+fi
+
 # 4) Fecha o app (se estiver aberto) e abre de novo com a configuração atual.
 log "Reiniciando o app..."
 "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
@@ -108,6 +137,7 @@ cat <<EOF
   • Config salva no app é mantida entre execuções (use --wipe só se quiser zerar).
   • Log do app:  $ADB logcat | grep MCTester
   • Pacote do app: $PKG
-  • Coloque o google-services.json na raiz do projeto: a cada ./run.sh o Firebase do app é atualizado.
+  • .env (AppID, AccessToken, AppEndpoint, MID) e google-services.json na raiz: atualizam o app a cada ./run.sh.
+  • (Firebase) Coloque o google-services.json na raiz do projeto: a cada ./run.sh o Firebase do app é atualizado.
   • Primeira vez? Aba SDK → preencha → "Salvar e aplicar".
 EOF

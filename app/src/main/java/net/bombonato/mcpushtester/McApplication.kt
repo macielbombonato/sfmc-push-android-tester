@@ -45,7 +45,7 @@ class McApplication : Application() {
 
         val store = SettingsStore(this)
         // google-services.json injetado pelo run.sh: atualiza o Firebase antes de qualquer init.
-        if (store.importPendingGoogleServices()) AppLog.i("SDK", "Firebase atualizado a partir do google-services.json")
+        if (store.importPendingGoogleServices()) AppLog.i("SDK", "Config atualizada a partir de google-services.json / .env (run.sh)")
         val sdk = store.loadSdk()
         val firebase = store.loadFirebase()
         applied = sdk

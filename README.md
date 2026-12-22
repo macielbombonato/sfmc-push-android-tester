@@ -55,7 +55,9 @@ As configurações digitadas no app (SDK, Firebase, cliente, campos customizados
 
 **google-services.json automático:** coloque o arquivo (baixado do Firebase) na **raiz do projeto**. Ele é ignorado pelo git. A cada `./run.sh` o script copia o arquivo para dentro do app, que atualiza os campos do Firebase (projectId, applicationId, apiKey, senderId), mesmo que já existam valores salvos. Sem o arquivo, a config salva é mantida. Com o emulador já aberto, ele é mantido e só o app fecha e reabre com a configuração nova.
 
-O `package_name` do `google-services.json` passa a ser o pacote do app (o App ID do Firebase é atrelado ao pacote). Os campos do Marketing Cloud (App ID, Access Token, MID, URL) não vêm desse arquivo e continuam sendo preenchidos na aba SDK.
+**.env automático (Marketing Cloud):** copie `.env.example` para `.env` (ignorado pelo git) e preencha `AppID`, `AccessToken`, `AppEndpoint` (URL do servidor) e `MID`. A cada `./run.sh` esses valores atualizam a aba SDK do app, no mesmo modelo do `google-services.json`. Chaves vazias ou ainda com o valor de exemplo são ignoradas.
+
+O `package_name` do `google-services.json` passa a ser o pacote do app (o App ID do Firebase é atrelado ao pacote). Os campos do Marketing Cloud não vêm desse arquivo: use o `.env` (acima) ou a aba SDK.
 
 Passo a passo manual (equivalente):
 
