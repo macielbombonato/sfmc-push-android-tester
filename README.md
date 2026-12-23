@@ -39,6 +39,7 @@ react-native/           app React Native (Android + iOS) + run.sh (Android)
 ios-native/             app iOS nativo (SwiftUI) + run.sh
 react-native-ios/       run.sh que abre o app React Native no simulador iOS
 react-native-unified/   app React Native com o plugin Unified + run-android.sh / run-ios.sh
+branding/               identidade visual (logo nuvem, ícones, paleta SLDS) + gerador
 ```
 
 ## Segurança

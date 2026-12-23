@@ -169,6 +169,7 @@ Logs: `xcrun simctl spawn booted log stream --predicate 'process == "McPushTeste
 
 | Sintoma | Causa e solução |
 |---|---|
+| Simulador iOS "sobe" mas a janela não aparece | Xcode 27+ não inclui mais `Simulator.app`; a interface é o `DeviceHub.app`. O `run.sh` detecta e abre o app certo; manualmente: `open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`. |
 | SDK nunca termina de inicializar; log com erro de keychain `-34018` | Build de simulador **sem assinatura**. Compile com assinatura ad hoc: `CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO` (o `run.sh` já faz isso). Não use `CODE_SIGNING_ALLOWED=NO`. |
 | “Failed to initialize module … due to module version incompatibility” | Versões dos módulos incompatíveis. Use push-feature ≥ 3.0.0 e iam-feature ≥ 2.0.0 com o SDK 12. |
 | Token APNs não aparece | Permissão negada, capability ausente ou entitlements sem `aps-environment`. |

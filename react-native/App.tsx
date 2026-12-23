@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Image, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import StatusScreen from './src/StatusScreen';
 import SdkConfigScreen from './src/SdkConfigScreen';
@@ -22,9 +22,13 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+        <StatusBar barStyle="light-content" backgroundColor={colors.navy} />
         <View style={s.header}>
-          <Text style={s.title}>MC Push Tester (React Native)</Text>
+          <Image source={require('./src/assets/brand-cloud.png')} style={s.logo} resizeMode="contain" />
+          <View>
+            <Text style={s.title}>Marketing Cloud</Text>
+            <Text style={s.subtitle}>Push Tester · React Native · Android/iOS</Text>
+          </View>
         </View>
         <View style={{flex: 1}}>
           <Current />
@@ -42,8 +46,10 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.primary},
-  header: {backgroundColor: colors.primary, padding: 12},
+  root: {flex: 1, backgroundColor: colors.navy},
+  header: {backgroundColor: colors.navy, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center'},
+  logo: {width: 44, height: 28, marginRight: 12},
+  subtitle: {color: 'rgba(255,255,255,0.8)', fontSize: 12},
   title: {color: '#fff', fontSize: 18, fontWeight: '700'},
   bar: {flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderColor: colors.border},
   tab: {flex: 1, alignItems: 'center', paddingVertical: 14},

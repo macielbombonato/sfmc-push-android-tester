@@ -1,14 +1,42 @@
 import SwiftUI
 
+// Identidade visual Salesforce: azul da marca (#0176D3) e azul-marinho (#032D60), como no Lightning Design System.
+extension Color {
+    static let sfBlue = Color(red: 1/255, green: 118/255, blue: 211/255)
+    static let sfNavy = Color(red: 3/255, green: 45/255, blue: 96/255)
+}
+
+struct BrandHeader: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Image("BrandCloud").resizable().scaledToFit().frame(width: 40)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Marketing Cloud").font(.headline).foregroundColor(.white)
+                Text("Push Tester · iOS nativo").font(.caption).foregroundColor(.white.opacity(0.8))
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(Color.sfNavy.ignoresSafeArea(edges: .top))
+    }
+}
+
 struct RootView: View {
     var body: some View {
+        VStack(spacing: 0) {
+            BrandHeader()
+            tabs
+        }
+    }
+
+    private var tabs: some View {
         TabView {
             StatusView().tabItem { Label("Estado", systemImage: "info.circle") }
             SdkConfigView().tabItem { Label("SDK", systemImage: "gearshape") }
             ProfileView().tabItem { Label("Cliente", systemImage: "person") }
             InboxView().tabItem { Label("Inbox", systemImage: "tray") }
             ToolsView().tabItem { Label("Recursos", systemImage: "wrench.and.screwdriver") }
-        }
+        }.accentColor(.sfBlue)
     }
 }
 

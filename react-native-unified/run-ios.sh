@@ -56,7 +56,22 @@ boot_sim() {
   local state; state="$(xcrun simctl list devices | grep "$UDID" | sed -E 's/.*\(([A-Za-z]+)\)[[:space:]]*$/\1/')"
   if [ "$state" = "Booted" ]; then log "Simulador já no ar ($SIM_NAME) — mantido."
   else log "Iniciando simulador $SIM_NAME..."; xcrun simctl boot "$UDID"; fi
-  open -a Simulator --args -CurrentDeviceUDID "$UDID" >/dev/null 2>&1 || true
+  # Garante que a janela do simulador esteja aberta e na frente, mesmo se o aparelho já estava "Booted" sem janela.
+  # Xcode <= 26: Simulator.app. Xcode 27+: o Simulator foi incorporado ao DeviceHub.app.
+  DEV_DIR="$(xcode-select -p 2>/dev/null)"; XCAPPS="${DEV_DIR%/Developer}/Applications"
+  SIM_APP=""
+  for c in "$DEV_DIR/Applications/Simulator.app" "$XCAPPS/Simulator.app" "$XCAPPS/DeviceHub.app"; do
+    [ -d "$c" ] && { SIM_APP="$c"; break; }
+  done
+  [ -n "$SIM_APP" ] || die "Não encontrei o app do simulador (Simulator.app / DeviceHub.app) no Xcode ativo ($DEV_DIR)."
+  SIM_PROC="$(basename "$SIM_APP" .app)"
+  if ! pgrep -x "$SIM_PROC" >/dev/null; then
+    log "Abrindo $SIM_PROC..."
+    open -a "$SIM_APP" || die "Não consegui abrir $SIM_APP."
+    for _ in $(seq 1 30); do pgrep -x "$SIM_PROC" >/dev/null && break; sleep 1; done
+  fi
+  open -a "$SIM_APP" --args -CurrentDeviceUDID "$UDID" >/dev/null 2>&1 || true
+  osascript -e "tell application \"$SIM_PROC\" to activate" >/dev/null 2>&1 || true
   xcrun simctl bootstatus "$UDID" -b >/dev/null
 }
 

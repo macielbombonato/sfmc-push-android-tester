@@ -272,6 +272,7 @@ Se o app também usa outro provedor de push (Firebase Messaging próprio, OneSig
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
+| Simulador iOS "sobe" mas a janela não aparece | Xcode 27+ não inclui mais `Simulator.app`; a interface é o `DeviceHub.app` | O `run-ios.sh` detecta e abre o app certo automaticamente; manualmente: `open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app` |
 | Promise de `requestSdk()` nunca resolve | SDK nativo não configurado (dados vazios/ inválidos) | Preencha a aba SDK / `.env`; verifique logs nativos (`MCTesterRNU` no logcat; `MCPushTesterRNU` no console do simulador) |
 | Android sem token FCM | `google-services.json` ausente ou `package_name` diferente do `applicationId` | Copie o arquivo correto; o `run-android.sh` usa o `package_name` do arquivo |
 | `pod install` não acha pods Salesforce | Faltam os `source` no Podfile | Adicione as duas linhas `source` e use `--repo-update` |

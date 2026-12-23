@@ -6,7 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Email
@@ -53,13 +58,20 @@ class MainActivity : ComponentActivity() {
             val dark = isSystemInDarkTheme()
             MaterialTheme(
                 colorScheme = if (dark) {
-                    darkColorScheme(primary = Color(0xFF68B5F5))
+                    darkColorScheme(primary = Color(0xFF68B5F5), secondary = Color(0xFFFE9339))
                 } else {
-                    lightColorScheme(primary = Color(0xFF0176D3))
+                    // Identidade Salesforce (SLDS): azul da marca #0176D3, marinho #032D60, laranja Marketing Cloud #FE9339
+                    lightColorScheme(
+                        primary = Color(0xFF0176D3),
+                        secondary = Color(0xFFFE9339),
+                        background = Color(0xFFF3F3F3),
+                        surface = Color(0xFFFFFFFF),
+                    )
                 },
             ) {
                 var selected by rememberSaveable { mutableIntStateOf(0) }
                 Scaffold(
+                    topBar = { BrandHeader() },
                     bottomBar = {
                         NavigationBar {
                             tabs.forEachIndexed { index, tab ->
@@ -84,6 +96,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun BrandHeader() {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF032D60))
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.brand_cloud),
+            contentDescription = "Salesforce Marketing Cloud",
+            modifier = Modifier.width(44.dp),
+        )
+        androidx.compose.foundation.layout.Column(Modifier.padding(start = 12.dp)) {
+            Text("Marketing Cloud", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text("Push Tester · Android nativo", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

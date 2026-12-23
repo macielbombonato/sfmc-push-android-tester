@@ -138,6 +138,7 @@ Logs: `xcrun simctl spawn booted log stream --predicate 'process == "McPushTeste
 
 | Sintoma | Causa e solução |
 |---|---|
+| Simulador iOS "sobe" mas a janela não aparece | Xcode 27+ não inclui mais `Simulator.app`; a interface é o `DeviceHub.app`. O `run.sh` detecta e abre o app certo; manualmente: `open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`. |
 | Erros `consteval` ao compilar o pod `fmt` (Xcode recente) | O `Podfile` do projeto força C++17 para o target `fmt` no `post_install`. Rode `pod install` de novo. |
 | Keychain `-34018` / SDK não inicializa | Build de simulador sem assinatura. Use assinatura ad hoc (`CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO`; o `run.sh` já faz). |
 | “Build input files cannot be found … McBridge.swift” | Referências de arquivo sem o grupo `McPushTesterRN/` no `.xcodeproj`. |

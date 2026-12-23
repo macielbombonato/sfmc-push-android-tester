@@ -9,16 +9,19 @@ import {
   View,
 } from 'react-native';
 
+// Identidade visual Salesforce (Lightning Design System)
 export const colors = {
-  primary: '#0b5cab',
-  bg: '#f4f6f9',
+  primary: '#0176d3', // azul da marca
+  navy: '#032d60', // cabeçalho
+  accent: '#fe9339', // laranja Marketing Cloud
+  bg: '#f3f3f3',
   card: '#ffffff',
-  text: '#1b2733',
-  muted: '#6b7785',
-  ok: '#1e8e3e',
-  warn: '#b45309',
-  err: '#c62828',
-  border: '#d5dbe3',
+  text: '#181818',
+  muted: '#5c5c5c',
+  ok: '#2e844a',
+  warn: '#8a4a00',
+  err: '#ba0517',
+  border: '#c9c9c9',
 };
 
 export function Screen({children}: {children: React.ReactNode}) {
